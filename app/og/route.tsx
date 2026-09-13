@@ -13,7 +13,7 @@ export async function GET() {
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "center",
-          backgroundColor: "#0a0a0a",
+          backgroundColor: "#fcfcfc", // Clean off-white background
           padding: "80px 96px",
           fontFamily: "Inter, sans-serif",
           position: "relative",
@@ -30,7 +30,7 @@ export async function GET() {
             height: "600px",
             borderRadius: "50%",
             background:
-              "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)", // Primary blue, subtle opacity
           }}
         />
 
@@ -44,7 +44,7 @@ export async function GET() {
             height: "400px",
             borderRadius: "50%",
             background:
-              "radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 70%)",
+              "radial-gradient(circle, rgba(37,99,235,0.05) 0%, transparent 70%)",
           }}
         />
 
@@ -62,7 +62,7 @@ export async function GET() {
               width: "8px",
               height: "8px",
               borderRadius: "50%",
-              backgroundColor: "#3b82f6",
+              backgroundColor: "#2563eb",
             }}
           />
           <span
@@ -71,7 +71,7 @@ export async function GET() {
               fontWeight: 600,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
-              color: "#3b82f6",
+              color: "#2563eb",
             }}
           >
             Portfolio
@@ -83,14 +83,14 @@ export async function GET() {
           style={{
             fontSize: "88px",
             fontWeight: 800,
-            color: "#ffffff",
+            color: "#171717", // Dark near-black foreground
             letterSpacing: "-3px",
             lineHeight: 1.0,
             marginBottom: "20px",
           }}
         >
           Ayan Pathak
-          <span style={{ color: "#3b82f6" }}>.</span>
+          <span style={{ color: "#2563eb" }}>.</span>
         </div>
 
         {/* Subtitle */}
@@ -98,7 +98,7 @@ export async function GET() {
           style={{
             fontSize: "32px",
             fontWeight: 600,
-            color: "#3b82f6",
+            color: "#2563eb",
             letterSpacing: "0.02em",
             marginBottom: "24px",
           }}
@@ -111,7 +111,7 @@ export async function GET() {
           style={{
             width: "64px",
             height: "3px",
-            backgroundColor: "#3b82f6",
+            backgroundColor: "#2563eb",
             borderRadius: "9999px",
             marginBottom: "28px",
           }}
@@ -121,7 +121,7 @@ export async function GET() {
         <div
           style={{
             fontSize: "20px",
-            color: "#a3a3a3",
+            color: "#525252", // Muted foreground
             fontWeight: 400,
             letterSpacing: "0.05em",
           }}
@@ -136,7 +136,7 @@ export async function GET() {
             bottom: "48px",
             right: "96px",
             fontSize: "15px",
-            color: "#404040",
+            color: "#9ca3af", // Subtle gray for watermark
             fontWeight: 500,
           }}
         >

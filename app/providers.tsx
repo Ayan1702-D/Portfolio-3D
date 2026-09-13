@@ -1,11 +1,11 @@
 "use client";
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { ThemeProviderProps } from "next-themes"; // Import the correct type in latest versions
+import { ThemeProviderProps } from "next-themes";
 
 export function Providers({ children, ...props }: ThemeProviderProps) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="dark" enableSystem {...props}>
+    <NextThemesProvider attribute="class" defaultTheme="light" enableSystem {...props}>
       {children}
     </NextThemesProvider>
   );
