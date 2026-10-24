@@ -5,7 +5,6 @@ import { PERSONAL_INFO } from "@/lib/constants";
 import Navbar from "@/components/layout/Navbar";
 import CustomCursor from "@/components/ui/CustomCursor";
 import ScrollToTop from "@/components/ui/ScrollToTop";
-import PageTransition from "@/components/animations/PageTransition";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { Providers } from "./providers";
 import { Analytics } from "@vercel/analytics/react";
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={`${inter.variable} font-sans bg-background text-foreground antialiased overflow-x-hidden`}>
         <Providers>
           <CommandPalette />
@@ -51,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ScrollToTop />
           <Navbar />
           <main className="relative flex flex-col min-h-screen pt-20 z-0">
-            <PageTransition>{children}</PageTransition>
+            {children}
           </main>
           <Analytics />
           <SpeedInsights />

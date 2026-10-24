@@ -1,276 +1,78 @@
-// "use client";
-
-// import { useState, useRef, useEffect } from "react";
-// import Link from "next/link";
-// import { usePathname } from "next/navigation";
-// import { NAVIGATION, PERSONAL_INFO } from "@/lib/constants";
-// import { Download, Menu, X, Command } from "lucide-react";
-// import gsap from "gsap";
-// import clsx from "clsx";
-
-// export default function Navbar() {
-//   const [isOpen, setIsOpen] = useState(false);
-//   const pathname = usePathname();
-//   const menuRef = useRef<HTMLDivElement>(null);
-//   const initialized = useRef(false);
-
-//   // Determine if we are on the dark Contact page
-//   const isContact = pathname === "/contact";
-
-//   useEffect(() => {
-//     if (!menuRef.current) return;
-//     if (!initialized.current) {
-//       gsap.set(menuRef.current, { y: "-100%", opacity: 0 });
-//       initialized.current = true;
-//       return;
-//     }
-//     if (isOpen) {
-//       gsap.to(menuRef.current, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" });
-//     } else {
-//       gsap.to(menuRef.current, { y: "-100%", opacity: 0, duration: 0.3, ease: "power3.in" });
-//     }
-//   }, [isOpen]);
-
-//   useEffect(() => { setIsOpen(false); }, [pathname]);
-
-//   useEffect(() => {
-//     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && isOpen) setIsOpen(false); };
-//     window.addEventListener("keydown", onKey);
-//     return () => window.removeEventListener("keydown", onKey);
-//   }, [isOpen]);
-
-//   return (
-//     <>
-//       <header 
-//         className={clsx(
-//           "fixed top-0 left-0 w-full z-50 backdrop-blur-xl border-b transition-colors duration-300",
-//           isContact ? "bg-[#0F1115]/80 border-white/10" : "bg-background/90 border-border"
-//         )}
-//       >
-//         <div className="max-w-7xl mx-auto px-6 h-16 sm:h-20 flex items-center justify-between">
-          
-//           <div className="flex items-center gap-4">
-//             <Link 
-//               href="/" 
-//               className={clsx(
-//                 "text-xl font-bold tracking-tight group transition-colors",
-//                 isContact ? "text-[#FAFAF8]" : "text-foreground"
-//               )}
-//             >
-//               {PERSONAL_INFO.title}
-//               <span className="text-primary transition-opacity">.</span>
-//             </Link>
-            
-//             {/* Command Palette Hint */}
-//             <div 
-//               className={clsx(
-//                 "hidden sm:flex items-center gap-1.5 px-2 py-1 rounded border text-xs font-mono shadow-subtle select-none transition-colors",
-//                 isContact ? "border-white/10 bg-white/5 text-[#A1A1AA]" : "border-border bg-card text-muted-foreground"
-//               )}
-//             >
-//               <Command size={12} /> 
-//             </div>
-//           </div>
-
-//           <nav className="hidden md:flex items-center gap-1">
-//             {NAVIGATION.map((item) => {
-//               const isActive = pathname === item.path;
-//               return (
-//                 <Link
-//                   key={item.name}
-//                   href={item.path}
-//                   className={clsx(
-//                     "relative px-4 py-2 text-sm font-medium rounded-full transition-all",
-//                     isActive
-//                       ? (isContact ? "text-primary bg-white/10" : "text-primary bg-signal-soft")
-//                       : (isContact ? "text-[#A1A1AA] hover:text-[#FAFAF8] hover:bg-white/5" : "text-muted-foreground hover:text-foreground hover:bg-secondary")
-//                   )}
-//                 >
-//                   {item.name}
-//                 </Link>
-//               );
-//             })}
-//           </nav>
-
-//           <div className="flex items-center gap-3">
-//             <a
-//               href={PERSONAL_INFO.resumeUrl}
-//               download
-//               className={clsx(
-//                 "hidden md:inline-flex items-center gap-2 px-4 py-2 border text-sm font-medium rounded-full transition-colors shadow-subtle",
-//                 isContact ? "bg-white/5 hover:bg-white/10 border-white/10 text-[#FAFAF8]" : "bg-card hover:bg-secondary border-border text-foreground"
-//               )}
-//             >
-//               <Download size={14} />
-//               Resume
-//             </a>
-//             <Link
-//               href="/contact"
-//               className={clsx(
-//                 "hidden md:inline-flex items-center px-4 py-2 bg-primary hover:bg-primary/90 text-sm font-semibold rounded-full transition-colors shadow-subtle",
-//                 isContact ? "text-white" : "text-primary-foreground"
-//               )}
-//             >
-//               Hire Me
-//             </Link>
-//             <button
-//               className={clsx(
-//                 "md:hidden p-2 rounded-lg transition-colors",
-//                 isContact ? "text-[#FAFAF8] hover:bg-white/5" : "text-foreground hover:bg-secondary"
-//               )}
-//               onClick={() => setIsOpen(!isOpen)}
-//               aria-label={isOpen ? "Close menu" : "Open menu"}
-//             >
-//               {isOpen ? <X size={20} /> : <Menu size={20} />}
-//             </button>
-//           </div>
-//         </div>
-//       </header>
-
-//       <div
-//         ref={menuRef}
-//         className={clsx(
-//           "fixed inset-0 top-16 sm:top-20 backdrop-blur-2xl z-40 flex flex-col items-center justify-center gap-6 transition-colors duration-300",
-//           isContact ? "bg-[#0F1115]/95" : "bg-background/98",
-//           !isOpen && "pointer-events-none"
-//         )}
-//         style={{ transform: "translateY(-100%)", opacity: 0 }}
-//       >
-//         {NAVIGATION.map((item) => {
-//           const isActive = pathname === item.path;
-//           return (
-//             <Link
-//               key={item.name}
-//               href={item.path}
-//               onClick={() => setIsOpen(false)}
-//               className={clsx(
-//                 "text-3xl font-bold tracking-tight transition-colors",
-//                 isActive 
-//                   ? "text-primary" 
-//                   : (isContact ? "text-[#FAFAF8] hover:text-[#A1A1AA]" : "text-foreground hover:text-muted-foreground")
-//               )}
-//             >
-//               {item.name}
-//             </Link>
-//           );
-//         })}
-//         <Link
-//           href="/contact"
-//           onClick={() => setIsOpen(false)}
-//           className="mt-6 px-8 py-3 bg-primary text-white font-semibold rounded-full text-lg shadow-subtle"
-//         >
-//           Hire Me
-//         </Link>
-//         <a
-//           href={PERSONAL_INFO.resumeUrl}
-//           download
-//           onClick={() => setIsOpen(false)}
-//           className={clsx(
-//             "inline-flex items-center gap-2 px-8 py-3 border font-bold rounded-full text-lg transition-colors",
-//             isContact ? "bg-white/5 border-white/10 text-[#FAFAF8]" : "bg-secondary border-border text-foreground"
-//           )}
-//         >
-//           <Download size={18} />
-//           Resume
-//         </a>
-//       </div>
-//     </>
-//   );
-// }
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { NAVIGATION, PERSONAL_INFO } from "@/lib/constants";
-import { Download, Menu, X, Command } from "lucide-react";
-import gsap from "gsap";
-import clsx from "clsx";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const menuRef = useRef<HTMLDivElement>(null);
-  const initialized = useRef(false);
-
-  const isContact = pathname === "/contact";
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (!menuRef.current) return;
-    if (!initialized.current) {
-      gsap.set(menuRef.current, { y: "-100%", opacity: 0 });
-      initialized.current = true;
-      return;
-    }
-    if (isOpen) {
-      gsap.to(menuRef.current, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" });
-    } else {
-      gsap.to(menuRef.current, { y: "-100%", opacity: 0, duration: 0.3, ease: "power3.in" });
-    }
-  }, [isOpen]);
-
-  // Safely close menu on route change without triggering synchronous update errors
-  useEffect(() => { 
-    const timer = setTimeout(() => setIsOpen(false), 0);
-    return () => clearTimeout(timer);
-  }, [pathname]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && isOpen) setIsOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen]);
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setIsOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
 
   return (
     <>
-      <header className={clsx("fixed top-0 left-0 w-full z-50 backdrop-blur-xl border-b transition-colors duration-300", isContact ? "bg-[#0F1115]/80 border-white/10" : "bg-background/90 border-border")}>
-        <div className="max-w-7xl mx-auto px-6 h-16 sm:h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/" className={clsx("text-xl font-bold tracking-tight group transition-colors", isContact ? "text-[#FAFAF8]" : "text-foreground")}>
-              {PERSONAL_INFO.title}<span className="text-primary transition-opacity">.</span>
-            </Link>
-            <div className={clsx("hidden sm:flex items-center gap-1.5 px-2 py-1 rounded border text-xs font-mono shadow-subtle select-none transition-colors", isContact ? "border-white/10 bg-white/5 text-[#A1A1AA]" : "border-border bg-card text-muted-foreground")}>
-              <Command size={12} /> K
-            </div>
-          </div>
-          <nav className="hidden md:flex items-center gap-1">
+      <header className="nav-frame">
+        <div className="nav-bar">
+          <Link href="/" className="nav-brand" style={{ display: "inline-flex", alignItems: "center", gap: 10, width: "max-content", whiteSpace: "nowrap" }} aria-label="Ayan Pathak home" onClick={() => setIsOpen(false)}>
+            <span className="brand-avatar">AP</span>
+            <span className="brand-copy"><strong>{PERSONAL_INFO.title}</strong><small>AI / ML ENGINEER</small></span>
+          </Link>
+
+          <nav className="nav-links" aria-label="Main navigation">
             {NAVIGATION.map((item) => {
-              const isActive = pathname === item.path;
-              return (
-                <Link key={item.name} href={item.path} className={clsx("relative px-4 py-2 text-sm font-medium rounded-full transition-all", isActive ? (isContact ? "text-primary bg-white/10" : "text-primary bg-signal-soft") : (isContact ? "text-[#A1A1AA] hover:text-[#FAFAF8] hover:bg-white/5" : "text-muted-foreground hover:text-foreground hover:bg-secondary"))}>
-                  {item.name}
-                </Link>
-              );
+              const active = pathname === item.path;
+              return <Link key={item.path} href={item.path} aria-current={active ? "page" : undefined} className={active ? "nav-item is-active" : "nav-item"}>
+                {active && <motion.span className="nav-active-pill" layoutId="nav-active-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <span className="nav-item-label">{item.name}</span>
+              </Link>;
             })}
           </nav>
-          <div className="flex items-center gap-3">
-            <a href={PERSONAL_INFO.resumeUrl} download className={clsx("hidden md:inline-flex items-center gap-2 px-4 py-2 border text-sm font-medium rounded-full transition-colors shadow-subtle", isContact ? "bg-white/5 hover:bg-white/10 border-white/10 text-[#FAFAF8]" : "bg-card hover:bg-secondary border-border text-foreground")}>
-              <Download size={14} /> Resume
-            </a>
-            <Link href="/contact" className={clsx("hidden md:inline-flex items-center px-4 py-2 bg-primary hover:bg-primary/90 text-sm font-semibold rounded-full transition-colors shadow-subtle", isContact ? "text-white" : "text-primary-foreground")}>
-              Hire Me
-            </Link>
-            <button className={clsx("md:hidden p-2 rounded-lg transition-colors", isContact ? "text-[#FAFAF8] hover:bg-white/5" : "text-foreground hover:bg-secondary")} onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? "Close menu" : "Open menu"}>
-              {isOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+
+          <div className="nav-right">
+            <a href={PERSONAL_INFO.resumeUrl} download className="nav-resume"><ArrowDownToLine size={15}/><span>Resume</span></a>
+            <Link href="/contact" className="nav-contact">Let&apos;s talk <ArrowUpRight size={15}/></Link>
+            <button className="nav-menu-button" type="button" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}>{isOpen ? <X size={19}/> : <Menu size={19}/>}</button>
           </div>
         </div>
       </header>
 
-      <div ref={menuRef} className={clsx("fixed inset-0 top-16 sm:top-20 backdrop-blur-2xl z-40 flex flex-col items-center justify-center gap-6 transition-colors duration-300", isContact ? "bg-[#0F1115]/95" : "bg-background/98", !isOpen && "pointer-events-none")} style={{ transform: "translateY(-100%)", opacity: 0 }}>
-        {NAVIGATION.map((item) => {
-          const isActive = pathname === item.path;
-          return (
-            <Link key={item.name} href={item.path} onClick={() => setIsOpen(false)} className={clsx("text-3xl font-bold tracking-tight transition-colors", isActive ? "text-primary" : (isContact ? "text-[#FAFAF8] hover:text-[#A1A1AA]" : "text-foreground hover:text-muted-foreground"))}>
-              {item.name}
-            </Link>
-          );
-        })}
-        <Link href="/contact" onClick={() => setIsOpen(false)} className="mt-6 px-8 py-3 bg-primary text-white font-semibold rounded-full text-lg shadow-subtle">Hire Me</Link>
-        <a href={PERSONAL_INFO.resumeUrl} download onClick={() => setIsOpen(false)} className={clsx("inline-flex items-center gap-2 px-8 py-3 border font-bold rounded-full text-lg transition-colors", isContact ? "bg-white/5 border-white/10 text-[#FAFAF8]" : "bg-secondary border-border text-foreground")}>
-          <Download size={18} /> Resume
-        </a>
-      </div>
+      <AnimatePresence>
+        {isOpen && <>
+          <motion.button type="button" className="nav-mobile-backdrop" aria-label="Close menu" onClick={() => setIsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+          <motion.div className="nav-mobile-panel" initial={{ opacity: 0, y: -12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: .98 }} transition={{ duration: .2, ease: "easeOut" }}>
+            <p className="mobile-panel-label">EXPLORE</p>
+            <nav aria-label="Mobile navigation">{NAVIGATION.map((item, index) => <Link key={item.path} href={item.path} aria-current={pathname === item.path ? "page" : undefined} className={pathname === item.path ? "mobile-nav-item current" : "mobile-nav-item"} onClick={() => setIsOpen(false)}><span className="mobile-nav-number">0{index + 1}</span><span>{item.name}</span><ArrowRight size={16}/></Link>)}</nav>
+            <div className="mobile-panel-footer"><span><i/> Available for opportunities</span><a href={PERSONAL_INFO.resumeUrl} download><ArrowDownToLine size={15}/> Download résumé</a></div>
+          </motion.div>
+        </>}
+      </AnimatePresence>
+
+      <style jsx global>{`
+        .nav-frame { position: fixed; z-index: 60; top: 0; left: 0; right: 0; padding: 0; border-bottom: 1px solid rgba(224,228,238,.78); background: rgba(255,255,255,.88); backdrop-filter: blur(18px); }
+        .nav-bar { position: relative; pointer-events: auto; width: min(1200px,calc(100% - 48px)); height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0; }
+        .nav-brand { min-width: 0; display: inline-flex; align-items: center; gap: 10px; width: max-content; }
+        .brand-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 13px; color: white; background: linear-gradient(145deg,#8284f7,#5355d7); box-shadow: inset 0 1px rgba(255,255,255,.38),0 5px 13px rgba(87,89,212,.18); font-size: 11px; font-weight: 800; letter-spacing: -.06em; }
+        .brand-copy { display: grid; gap: 3px; }.brand-copy strong { color: #202a3b; font-size: 14px; font-weight: 800; letter-spacing: -.035em; }.brand-copy small { color: #8b94a5; font-size: 8px; font-weight: 750; letter-spacing: .13em; }
+        .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .nav-item { position: relative; display: inline-flex; justify-content: center; align-items: center; min-width: 78px; height: 76px; padding: 0 12px; color: #737d8e; font-size: 13px; font-weight: 600; transition: color .2s; }.nav-item:hover { color: #273247; }.nav-item.is-active { color: #4e50c9; }.nav-active-pill { position: absolute; inset: auto 12px 0; height: 2px; border: 0; border-radius: 3px 3px 0 0; background: #5b5de6; box-shadow: none; }.nav-item-label { position: relative; z-index: 1; }
+        .nav-right { display: flex; flex-shrink: 0; justify-content: flex-end; align-items: center; gap: 10px; white-space: nowrap; }.nav-resume { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 11px 12px; border-radius: 9px; color: #667286; font-size: 12px; font-weight: 650; white-space: nowrap; transition: background .2s,color .2s; }.nav-resume:hover { color: #303b50; background: #f3f4f8; }.nav-resume svg { color: #7779e8; }
+        .nav-contact { display: inline-flex; flex: 0 0 auto; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0 17px; border-radius: 10px; color: white; background: #5557d7; box-shadow: 0 5px 12px rgba(91,93,230,.16); font-size: 13px; font-weight: 700; white-space: nowrap; transition: transform .2s,background .2s,box-shadow .2s; }.nav-contact:hover { transform: translateY(-1px); background: #484acb; box-shadow: 0 8px 16px rgba(91,93,230,.22); }.nav-contact svg { opacity: .78; flex: 0 0 auto; }
+        .nav-menu-button { display: none; width: 42px; height: 42px; place-items: center; border: 1px solid #e5e8ef; border-radius: 12px; color: #354054; background: white; }
+        .nav-mobile-backdrop { position: fixed; z-index: 59; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(20,27,42,.14); backdrop-filter: blur(3px); }
+        .nav-mobile-panel { position: fixed; z-index: 61; top: 91px; left: 14px; right: 14px; padding: 22px; border: 1px solid #e4e8f0; border-radius: 19px; background: rgba(255,255,255,.97); box-shadow: 0 22px 60px -25px rgba(21,31,53,.3); backdrop-filter: blur(22px); }
+        .mobile-panel-label { margin-bottom: 8px; color: #929bad; font-size: 8px; font-weight: 800; letter-spacing: .16em; }.mobile-nav-item { display: grid; grid-template-columns: 33px 1fr 18px; align-items: center; gap: 9px; min-height: 52px; border-bottom: 1px solid #eef0f4; color: #394457; font-size: 17px; font-weight: 700; letter-spacing: -.035em; }.mobile-nav-number { color: #98a0ae; font-size: 9px; font-weight: 750; letter-spacing: .08em; }.mobile-nav-item svg { color: #a0a7b4; }.mobile-nav-item.current { color: #5456d7; }.mobile-nav-item.current svg { color: #6567e4; }
+        .mobile-panel-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 13px; padding-top: 18px; color: #7c8799; font-size: 9px; }.mobile-panel-footer span,.mobile-panel-footer a { display: inline-flex; align-items: center; gap: 7px; }.mobile-panel-footer i { width: 6px; height: 6px; border-radius: 50%; background: #43a779; box-shadow: 0 0 0 3px rgba(67,167,121,.12); }.mobile-panel-footer a { color: #5557d5; font-weight: 750; }
+        @media (max-width: 900px) { .nav-links { display: none; }.nav-right { margin-left: auto; }.nav-menu-button { display: grid; }.nav-contact { display: none; } }
+        @media (max-width: 480px) { .nav-bar { width: calc(100% - 28px); height: 64px; gap: 8px; }.brand-avatar { width: 36px; height: 36px; border-radius: 12px; }.brand-copy strong { font-size: 12px; }.brand-copy small { font-size: 6px; }.nav-resume { padding: 9px; }.nav-resume span { display: none; }.nav-right { gap: 4px; }.nav-menu-button { width: 39px; height: 39px; } }
+      `}</style>
     </>
   );
 }
