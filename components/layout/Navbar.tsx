@@ -61,7 +61,24 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && <>
           <motion.button type="button" className="nav-mobile-backdrop" aria-label="Close menu" onClick={() => setIsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.div className="nav-mobile-panel" initial={{ opacity: 0, y: reduceMotion ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }} transition={{ duration: .2, ease: "easeOut" }}>
+          <motion.div
+            className="nav-mobile-panel"
+            style={{ transformOrigin: "top center" }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: .96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={reduceMotion ? { duration: .12 } : {
+              type: "spring",
+              stiffness: 380,
+              damping: 19,
+              opacity: { duration: .14 },
+            }}
+            exit={reduceMotion ? { opacity: 0, transition: { duration: .12 } } : {
+              opacity: 0,
+              y: -6,
+              scale: .99,
+              transition: { duration: .14, ease: "easeIn" },
+            }}
+          >
             <p className="mobile-panel-label">EXPLORE</p>
             <nav aria-label="Mobile navigation">{NAVIGATION.map((item, index) => <Link key={item.path} href={item.path} aria-current={pathname === item.path ? "page" : undefined} className={pathname === item.path ? "mobile-nav-item current" : "mobile-nav-item"} onClick={() => setIsOpen(false)}><span className="mobile-nav-number">0{index + 1}</span><span>{item.name}</span><ArrowRight size={16}/></Link>)}</nav>
             <div className="mobile-panel-footer"><span><i/> Available for opportunities</span><a href={PERSONAL_INFO.resumeUrl} download><ArrowDownToLine size={15}/> Download résumé</a></div>
