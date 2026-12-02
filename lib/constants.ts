@@ -9,7 +9,7 @@ export const PERSONAL_INFO = {
   location: "Mumbai, India",
   availability: "Open to internships and entry-level AI/ML roles",
   graduationYear: "2027",
-  resumeUrl: "https://drive.google.com/file/d/1LHeHvYnTBzHeLhO0TM03LwTYPS-3PHZc/view?usp=drivesdk",
+  resumeUrl: "/resume.pdf",
   targetRoles: ["ML Engineer", "AI Developer", "Data Scientist"],
   strongestSkills: ["Python", "PyTorch", "TensorFlow", "Computer Vision", "NLP", "Docker"],
 };

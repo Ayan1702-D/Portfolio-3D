@@ -14,6 +14,7 @@ import { SiGithub } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa";
 import { toast } from "sonner";
 import { PERSONAL_INFO } from "@/lib/constants";
+import EmailActions from "@/components/contact/EmailActions";
 
 const BENTO_CARD = "bg-card border border-border rounded-3xl p-8 sm:p-10 shadow-card transition-all duration-300";
 
@@ -142,6 +143,7 @@ export default function Contact() {
           <div className="contact-form-heading"><div><p className="eyebrow">YOUR MESSAGE</p><h2 className="text-3xl font-bold text-foreground mt-2 tracking-tight">Start a conversation</h2></div><span className="contact-form-icon"><Send size={18}/></span></div>
           <p className="text-muted-foreground text-sm mt-3 mb-8">I usually get back within a day.</p>
 
+          <EmailActions email={PERSONAL_INFO.email} />
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <label htmlFor="name" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Name</label>
