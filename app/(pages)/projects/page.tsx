@@ -3,7 +3,8 @@
 import { Suspense, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import ProjectsLoading from "./loading";
 import { ArrowUpRight, ExternalLink, Layers3, Sparkles } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { PROJECTS, type Project, type ProjectCategory } from "@/data/projects";
@@ -33,6 +34,7 @@ function ProjectCard({ project, autoOpen }: { project: Project; autoOpen: boolea
 }
 
 function ProjectsGrid() {
+  const reduceMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const projectId = searchParams.get("id");
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("All");
@@ -41,13 +43,21 @@ function ProjectsGrid() {
   return <div className="projects-page">
     <section className="projects-hero site-container"><div><p className="eyebrow">A SELECTION OF MY WORK</p><h1>Ideas into<br/><span>working things.</span></h1><p>Explorations in applied AI, machine learning, and software — built to answer real questions and work in the real world.</p></div><div className="projects-total"><span>PROJECTS</span><strong>{PROJECTS.length.toString().padStart(2, "0")}</strong><small>Across {new Set(PROJECTS.map((project) => project.category)).size} disciplines</small></div></section>
     <section className="projects-content site-container"><div className="projects-toolbar"><div><p className="eyebrow">THE WORK</p><h2>Selected projects</h2></div><div className="projects-filters" aria-label="Filter projects">{CATEGORIES.map((category) => <button key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className={activeCategory === category ? "project-filter active" : "project-filter"}>{category}</button>)}</div></div>
-      <motion.div layout className="work-grid"><AnimatePresence mode="popLayout">{filtered.map((project) => <motion.div key={project.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}><ProjectCard project={project} autoOpen={projectId === project.id}/></motion.div>)}</AnimatePresence></motion.div>
-      {filtered.length === 0 && <p className="projects-empty">No projects in this category yet.</p>}
+      <motion.div layout={!reduceMotion} className="work-grid"><AnimatePresence mode="popLayout">{filtered.map((project) => <motion.div key={project.id} layout={!reduceMotion} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .16 }}><ProjectCard project={project} autoOpen={projectId === project.id}/></motion.div>)}</AnimatePresence></motion.div>
+      {filtered.length === 0 && (
+        <div className="portfolio-empty">
+          <p role="status">{activeCategory === "All" ? "No projects are available yet." : `No projects are filed under ${activeCategory} yet.`}</p>
+          {activeCategory !== "All" && <button type="button" className="button button-quiet" onClick={() => {
+            setActiveCategory("All");
+            document.querySelector<HTMLButtonElement>(".projects-filters button")?.focus();
+          }}>Show all projects</button>}
+        </div>
+      )}
     </section>
     <section className="projects-outro site-container"><div><p className="eyebrow">HAVE A CHALLENGE IN MIND?</p><h2>Let&apos;s figure it out.</h2></div><a href="/contact" className="button button-primary">Talk about a project <ArrowUpRight size={16}/></a></section>
   </div>;
 }
 
 export default function Projects() {
-  return <Suspense fallback={<div className="min-h-[70vh] grid place-items-center"><span className="size-8 rounded-full border-4 border-primary border-t-transparent animate-spin"/></div>}><ProjectsGrid/></Suspense>;
+  return <Suspense fallback={<ProjectsLoading />}><ProjectsGrid/></Suspense>;
 }

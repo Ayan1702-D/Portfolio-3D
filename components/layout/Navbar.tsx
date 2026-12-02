@@ -3,12 +3,26 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "framer-motion";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { NAVIGATION, PERSONAL_INFO } from "@/lib/constants";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
+  const expansion = useTransform(scrollY, [0, 160], [0, 1], {
+    clamp: true,
+    ease: (progress) => progress * progress * (3 - 2 * progress),
+  });
+  const glassProgress = useTransform(scrollY, [0, 120], [0, 1], { clamp: true });
+  const frameStyle: MotionStyle & {
+    "--nav-expansion": number | typeof expansion;
+    "--nav-glass-progress": typeof glassProgress;
+  } = {
+    "--nav-expansion": reduceMotion ? 0 : expansion,
+    "--nav-glass-progress": glassProgress,
+  };
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -19,7 +33,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="nav-frame">
+      <motion.header className="nav-frame" style={frameStyle}>
         <div className="nav-bar">
           <Link href="/" className="nav-brand" style={{ display: "inline-flex", alignItems: "center", gap: 10, width: "max-content", whiteSpace: "nowrap" }} aria-label="Ayan Pathak home" onClick={() => setIsOpen(false)}>
             <span className="brand-avatar">AP</span>
@@ -30,7 +44,7 @@ export default function Navbar() {
             {NAVIGATION.map((item) => {
               const active = pathname === item.path;
               return <Link key={item.path} href={item.path} aria-current={active ? "page" : undefined} className={active ? "nav-item is-active" : "nav-item"}>
-                {active && <motion.span className="nav-active-pill" layoutId="nav-active-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {active && <motion.span className="nav-active-pill" layoutId={reduceMotion ? undefined : "nav-active-pill"} transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                 <span className="nav-item-label">{item.name}</span>
               </Link>;
             })}
@@ -42,12 +56,12 @@ export default function Navbar() {
             <button className="nav-menu-button" type="button" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}>{isOpen ? <X size={19}/> : <Menu size={19}/>}</button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <AnimatePresence>
         {isOpen && <>
           <motion.button type="button" className="nav-mobile-backdrop" aria-label="Close menu" onClick={() => setIsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.div className="nav-mobile-panel" initial={{ opacity: 0, y: -12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: .98 }} transition={{ duration: .2, ease: "easeOut" }}>
+          <motion.div className="nav-mobile-panel" initial={{ opacity: 0, y: reduceMotion ? 0 : -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }} transition={{ duration: .2, ease: "easeOut" }}>
             <p className="mobile-panel-label">EXPLORE</p>
             <nav aria-label="Mobile navigation">{NAVIGATION.map((item, index) => <Link key={item.path} href={item.path} aria-current={pathname === item.path ? "page" : undefined} className={pathname === item.path ? "mobile-nav-item current" : "mobile-nav-item"} onClick={() => setIsOpen(false)}><span className="mobile-nav-number">0{index + 1}</span><span>{item.name}</span><ArrowRight size={16}/></Link>)}</nav>
             <div className="mobile-panel-footer"><span><i/> Available for opportunities</span><a href={PERSONAL_INFO.resumeUrl} download><ArrowDownToLine size={15}/> Download résumé</a></div>
@@ -56,21 +70,68 @@ export default function Navbar() {
       </AnimatePresence>
 
       <style jsx global>{`
-        .nav-frame { position: fixed; z-index: 60; top: 0; left: 0; right: 0; padding: 0; border-bottom: 1px solid rgba(224,228,238,.78); background: rgba(255,255,255,.88); backdrop-filter: blur(18px); }
-        .nav-bar { position: relative; pointer-events: auto; width: min(1200px,calc(100% - 48px)); height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0; }
+        .nav-frame {
+          position: fixed;
+          z-index: 60;
+          --nav-gutter: clamp(8px, 2vw, 24px);
+          inset: 8px max(
+            calc(12px + var(--nav-gutter) * (1 - var(--nav-expansion, 0))),
+            calc((100% - 1248px) / 2 + 24px * (1 - var(--nav-expansion, 0)))
+          ) auto;
+          border: 1px solid #e5dfd6;
+          border-radius: 12px;
+          background: #fffdf9;
+          isolation: isolate;
+        }
+        @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          .nav-frame {
+            background-color: rgb(255 253 249 / calc(.8 - .42 * var(--nav-glass-progress, 0)));
+            -webkit-backdrop-filter: blur(12px) saturate(125%);
+            backdrop-filter: blur(12px) saturate(125%);
+          }
+        }
+        .nav-frame::before {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          inset: 0;
+          border-radius: inherit;
+          pointer-events: none;
+          background: linear-gradient(105deg, transparent 25%, rgb(250 93 0 / .09) 49%, transparent 73%) 0 0 / 220% 100%;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .nav-frame::before { animation: nav-glass-light 12s ease-in-out infinite alternate; }
+          .brand-avatar, .nav-contact svg, .nav-resume svg { transition: transform .22s ease; }
+          .nav-brand:hover .brand-avatar, .nav-brand:focus-visible .brand-avatar { transform: rotate(-6deg); }
+          .nav-contact:hover svg, .nav-contact:focus-visible svg { transform: translate(2px, -2px); }
+          .nav-resume:hover svg, .nav-resume:focus-visible svg { transform: translateY(2px); }
+        }
+        @keyframes nav-glass-light { to { background-position: 100% 0; } }
+        .nav-bar { position: relative; pointer-events: auto; width: min(1200px,calc(100% - 48px)); height: 72px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0; }
         .nav-brand { min-width: 0; display: inline-flex; align-items: center; gap: 10px; width: max-content; }
-        .brand-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 13px; color: white; background: linear-gradient(145deg,#8284f7,#5355d7); box-shadow: inset 0 1px rgba(255,255,255,.38),0 5px 13px rgba(87,89,212,.18); font-size: 11px; font-weight: 800; letter-spacing: -.06em; }
-        .brand-copy { display: grid; gap: 3px; }.brand-copy strong { color: #202a3b; font-size: 14px; font-weight: 800; letter-spacing: -.035em; }.brand-copy small { color: #8b94a5; font-size: 8px; font-weight: 750; letter-spacing: .13em; }
-        .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-        .nav-item { position: relative; display: inline-flex; justify-content: center; align-items: center; min-width: 78px; height: 76px; padding: 0 12px; color: #737d8e; font-size: 13px; font-weight: 600; transition: color .2s; }.nav-item:hover { color: #273247; }.nav-item.is-active { color: #4e50c9; }.nav-active-pill { position: absolute; inset: auto 12px 0; height: 2px; border: 0; border-radius: 3px 3px 0 0; background: #5b5de6; box-shadow: none; }.nav-item-label { position: relative; z-index: 1; }
-        .nav-right { display: flex; flex-shrink: 0; justify-content: flex-end; align-items: center; gap: 10px; white-space: nowrap; }.nav-resume { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 11px 12px; border-radius: 9px; color: #667286; font-size: 12px; font-weight: 650; white-space: nowrap; transition: background .2s,color .2s; }.nav-resume:hover { color: #303b50; background: #f3f4f8; }.nav-resume svg { color: #7779e8; }
-        .nav-contact { display: inline-flex; flex: 0 0 auto; justify-content: center; align-items: center; gap: 8px; height: 44px; padding: 0 17px; border-radius: 10px; color: white; background: #5557d7; box-shadow: 0 5px 12px rgba(91,93,230,.16); font-size: 13px; font-weight: 700; white-space: nowrap; transition: transform .2s,background .2s,box-shadow .2s; }.nav-contact:hover { transform: translateY(-1px); background: #484acb; box-shadow: 0 8px 16px rgba(91,93,230,.22); }.nav-contact svg { opacity: .78; flex: 0 0 auto; }
-        .nav-menu-button { display: none; width: 42px; height: 42px; place-items: center; border: 1px solid #e5e8ef; border-radius: 12px; color: #354054; background: white; }
-        .nav-mobile-backdrop { position: fixed; z-index: 59; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(20,27,42,.14); backdrop-filter: blur(3px); }
-        .nav-mobile-panel { position: fixed; z-index: 61; top: 91px; left: 14px; right: 14px; padding: 22px; border: 1px solid #e4e8f0; border-radius: 19px; background: rgba(255,255,255,.97); box-shadow: 0 22px 60px -25px rgba(21,31,53,.3); backdrop-filter: blur(22px); }
-        .mobile-panel-label { margin-bottom: 8px; color: #929bad; font-size: 8px; font-weight: 800; letter-spacing: .16em; }.mobile-nav-item { display: grid; grid-template-columns: 33px 1fr 18px; align-items: center; gap: 9px; min-height: 52px; border-bottom: 1px solid #eef0f4; color: #394457; font-size: 17px; font-weight: 700; letter-spacing: -.035em; }.mobile-nav-number { color: #98a0ae; font-size: 9px; font-weight: 750; letter-spacing: .08em; }.mobile-nav-item svg { color: #a0a7b4; }.mobile-nav-item.current { color: #5456d7; }.mobile-nav-item.current svg { color: #6567e4; }
-        .mobile-panel-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 13px; padding-top: 18px; color: #7c8799; font-size: 9px; }.mobile-panel-footer span,.mobile-panel-footer a { display: inline-flex; align-items: center; gap: 7px; }.mobile-panel-footer i { width: 6px; height: 6px; border-radius: 50%; background: #43a779; box-shadow: 0 0 0 3px rgba(67,167,121,.12); }.mobile-panel-footer a { color: #5557d5; font-weight: 750; }
-        @media (max-width: 900px) { .nav-links { display: none; }.nav-right { margin-left: auto; }.nav-menu-button { display: grid; }.nav-contact { display: none; } }
+        .brand-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid #e5dfd6; border-radius: 8px; color: #1d1e1c; background: #f6f2eb; font-family: var(--font-display), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: -.04em; }
+        .brand-copy { display: grid; gap: 2px; }.brand-copy strong { color: #1d1e1c; font-family: var(--font-display), sans-serif; font-size: 14px; font-weight: 700; letter-spacing: -.03em; }.brand-copy small { color: rgba(29,30,28,.58); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+        .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .nav-item { position: relative; display: inline-flex; justify-content: center; align-items: center; min-width: 78px; height: 72px; padding: 0 12px; color: rgba(29,30,28,.62); font-size: 14px; font-weight: 500; transition: color .15s; }.nav-item:hover { color: #1d1e1c; }.nav-item.is-active { color: #1d1e1c; }.nav-active-pill { position: absolute; inset: auto 12px 0; height: 2px; border: 0; border-radius: 0; background: #fa5d00; }.nav-item-label { position: relative; z-index: 1; }
+        .nav-right { display: flex; flex-shrink: 0; justify-content: flex-end; align-items: center; gap: 8px; white-space: nowrap; }.nav-resume { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 8px; color: #1d1e1c; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .15s; }.nav-resume:hover { background: #f6f2eb; }.nav-resume svg { color: #fa5d00; }
+        .nav-contact { display: inline-flex; flex: 0 0 auto; justify-content: center; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 8px; color: white; background: #fa5d00; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .15s; }.nav-contact:hover { background: #e04f00; }.nav-contact svg { flex: 0 0 auto; }
+        .nav-menu-button { display: none; width: 40px; height: 40px; place-items: center; border: 1px solid #e5dfd6; border-radius: 8px; color: #1d1e1c; background: #fffdf9; }
+        .nav-mobile-backdrop { position: fixed; z-index: 59; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(29,30,28,.18); }
+        .nav-mobile-panel { position: fixed; z-index: 61; top: 84px; left: 14px; right: 14px; padding: 18px; border: 1px solid #e5dfd6; border-radius: 10px; background: #fffdf9; }
+        .mobile-panel-label { margin-bottom: 8px; color: rgba(29,30,28,.55); font-size: 11px; font-weight: 600; letter-spacing: .12em; }.mobile-nav-item { display: grid; grid-template-columns: 33px 1fr 18px; align-items: center; gap: 9px; min-height: 52px; border-bottom: 1px solid #e5dfd6; color: #1d1e1c; font-size: 17px; font-weight: 600; letter-spacing: -.03em; }.mobile-nav-number { color: rgba(29,30,28,.45); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }.mobile-nav-item svg { color: rgba(29,30,28,.4); }.mobile-nav-item.current { color: #fa5d00; }.mobile-nav-item.current svg { color: #fa5d00; }
+        .mobile-panel-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 13px; padding-top: 16px; color: rgba(29,30,28,.62); font-size: 12px; }.mobile-panel-footer span,.mobile-panel-footer a { display: inline-flex; align-items: center; gap: 7px; }.mobile-panel-footer i { width: 7px; height: 7px; background: #fa5d00; }.mobile-panel-footer a { color: #fa5d00; font-weight: 600; }
+        .nav-bar, .nav-item { height: 62px; }
+        .nav-bar { width: min(1160px, calc(100vw - 48px), calc(100% - 20px)); }
+        .nav-contact { color: #1d1e1c; }
+        .nav-contact:hover { background: #ff782c; }
+        @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          .nav-mobile-panel {
+            background-color: rgb(255 253 249 / .86);
+            -webkit-backdrop-filter: blur(20px) saturate(135%);
+            backdrop-filter: blur(20px) saturate(135%);
+          }
+        }
+        @media (max-width: 960px) { .nav-links { display: none; }.nav-right { margin-left: auto; }.nav-menu-button { display: grid; }.nav-contact { display: none; } }
         @media (max-width: 480px) { .nav-bar { width: calc(100% - 28px); height: 64px; gap: 8px; }.brand-avatar { width: 36px; height: 36px; border-radius: 12px; }.brand-copy strong { font-size: 12px; }.brand-copy small { font-size: 6px; }.nav-resume { padding: 9px; }.nav-resume span { display: none; }.nav-right { gap: 4px; }.nav-menu-button { width: 39px; height: 39px; } }
       `}</style>
     </>
