@@ -340,3 +340,134 @@
 @keyframes portfolio-skeleton-pulse {
   to { opacity: .65; }
 }
+
+.tech-marquee { container-type: inline-size; }
+.tech-marquee-group {
+  min-width: 100cqw;
+  gap: clamp(.625rem, 1.4vw, 1rem);
+  padding-inline: clamp(.3125rem, .7vw, .5rem);
+}
+
+.tech-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem clamp(.75rem, 1.5vw, 1.1rem);
+  border: 1px solid #e5dfd6;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 30% 0%, #fffdf9 12%, rgb(255 253 249 / .46) 58%, rgb(250 93 0 / .09));
+  color: #1d1e1c;
+  font-size: .875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tech-bubble-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffd2ae, #fa5d00 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tech-marquee-track { animation: tech-marquee-scroll 24s linear infinite; }
+  .tech-marquee-track .tech-bubble { animation: tech-bubble-float 3s ease-in-out infinite alternate; }
+  .tech-bubble:nth-child(2n) { animation-delay: -1.5s; }
+}
+
+@media (hover: hover) {
+  .tech-marquee:hover :is(.tech-marquee-track, .tech-bubble) { animation-play-state: paused; }
+}
+
+@keyframes tech-bubble-float {
+  from { transform: translateY(2px); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes tech-marquee-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* Shared material and feedback for portfolio controls. */
+:root {
+  --portfolio-control-radius: .875rem;
+  --portfolio-control-selected: #ffe4d0;
+  --portfolio-control-ink: #813000;
+  --portfolio-control-border: #d9b69d;
+}
+
+.dark {
+  --portfolio-control-selected: #4b2a19;
+  --portfolio-control-ink: #ffb088;
+  --portfolio-control-border: #986142;
+}
+
+.button,
+.contact-form-card button[type="submit"] {
+  border-radius: var(--portfolio-control-radius);
+}
+
+.button-primary {
+  color: #1d1e1c;
+  background-image: linear-gradient(175deg, rgb(255 253 249 / .24), transparent 65%);
+}
+
+.button-primary:hover {
+  background-color: #ff782c;
+  border-color: #ff782c;
+}
+
+.project-filter,
+.credential-filter {
+  min-height: 44px;
+  border-radius: 999px;
+  color: var(--foreground);
+}
+
+.project-filter.active,
+.credential-filter.active,
+.feature-tab.is-active {
+  background: var(--portfolio-control-selected);
+  color: var(--portfolio-control-ink);
+  border-color: var(--portfolio-control-border);
+  font-weight: 600;
+}
+
+.credential-filter.active span {
+  color: inherit;
+  background: transparent;
+}
+
+.feature-tab.is-active {
+  border-bottom-color: #fa5d00;
+}
+
+.work-card-tags span {
+  border-radius: 999px;
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.contact-form-card :is(input, textarea):focus-visible {
+  outline: 2px solid #a43a00;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .project-filter, .credential-filter, .feature-tab, .nav-contact, .nav-menu-button) {
+    transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  :is(.button, .project-filter, .credential-filter, .feature-tab, .nav-contact, .nav-menu-button):active {
+    transform: scale(.97);
+  }
+}
+
+@media (max-width: 600px) {
+  .about-hero-inner,
+  .credentials-hero-inner,
+  .contact-layout {
+    width: calc(100% - 32px);
+  }
+}

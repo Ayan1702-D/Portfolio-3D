@@ -51,7 +51,7 @@ export default function Navbar() {
           </nav>
 
           <div className="nav-right">
-            <a href={PERSONAL_INFO.resumeUrl} download className="nav-resume"><ArrowDownToLine size={15}/><span>Resume</span></a>
+            <a href={PERSONAL_INFO.resumeUrl} download className="nav-resume" aria-label="Download résumé"><ArrowDownToLine size={15} aria-hidden="true"/><span>Résumé</span></a>
             <Link href="/contact" className="nav-contact">Let&apos;s talk <ArrowUpRight size={15}/></Link>
             <button className="nav-menu-button" type="button" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close navigation" : "Open navigation"} aria-expanded={isOpen}>{isOpen ? <X size={19}/> : <Menu size={19}/>}</button>
           </div>
@@ -85,9 +85,9 @@ export default function Navbar() {
         }
         @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
           .nav-frame {
-            background-color: rgb(255 253 249 / calc(.8 - .42 * var(--nav-glass-progress, 0)));
-            -webkit-backdrop-filter: blur(12px) saturate(125%);
-            backdrop-filter: blur(12px) saturate(125%);
+            background-color: rgb(255 253 249 / calc(.88 - .22 * var(--nav-glass-progress, 0)));
+            -webkit-backdrop-filter: blur(18px) saturate(125%);
+            backdrop-filter: blur(18px) saturate(125%);
           }
         }
         .nav-frame::before {
@@ -132,7 +132,28 @@ export default function Navbar() {
           }
         }
         @media (max-width: 960px) { .nav-links { display: none; }.nav-right { margin-left: auto; }.nav-menu-button { display: grid; }.nav-contact { display: none; } }
-        @media (max-width: 480px) { .nav-bar { width: calc(100% - 28px); height: 64px; gap: 8px; }.brand-avatar { width: 36px; height: 36px; border-radius: 12px; }.brand-copy strong { font-size: 12px; }.brand-copy small { font-size: 6px; }.nav-resume { padding: 9px; }.nav-resume span { display: none; }.nav-right { gap: 4px; }.nav-menu-button { width: 39px; height: 39px; } }
+        .nav-frame { border-color: #d9d0c4; }
+        .nav-contact, .nav-resume, .nav-menu-button { min-height: 44px; }
+        .nav-menu-button { min-width: 44px; }
+        @media (prefers-contrast: more) {
+          .nav-frame, .nav-mobile-panel { background-color: #fffdf9; }
+        }
+        @media (max-width: 480px) {
+          .nav-bar { width: calc(100% - 20px); height: 64px; gap: 8px; }
+          .brand-avatar { border-radius: 12px; }
+          .brand-copy strong { font-size: 12px; }
+          .brand-copy small { display: none; }
+          .nav-right { gap: 6px; }
+          .nav-resume {
+            justify-content: center;
+            gap: 5px;
+            padding-inline: 8px;
+            border: 1px solid #e5dfd6;
+            background: #fffdf9;
+            font-size: 12px;
+            font-weight: 600;
+          }
+        }
       `}</style>
     </>
   );
