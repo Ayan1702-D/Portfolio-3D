@@ -389,6 +389,45 @@
 }
 
 /* Shared material and feedback for portfolio controls. */
+[data-slot="dialog-content"].project-dialog-content {
+  z-index: 71;
+}
+
+.project-dialog-close {
+  position: absolute;
+  z-index: 2;
+  inset: 12px 12px auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e5dfd6;
+  border-radius: 50%;
+  color: #1d1e1c;
+  background: #fffdf9;
+  cursor: pointer;
+}
+
+.project-dialog-close:hover {
+  background: #ffe4d0;
+}
+
+[data-slot="dialog-content"].project-dialog-content[data-state="open"] {
+  animation: project-dialog-enter 340ms ease-out both;
+}
+
+@keyframes project-dialog-enter {
+  0% { opacity: 0; scale: .95; }
+  65% { opacity: 1; scale: 1.015; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-content"].project-dialog-content[data-state] {
+    animation: none;
+  }
+}
+
 :root {
   --portfolio-control-radius: .875rem;
   --portfolio-control-selected: #ffe4d0;

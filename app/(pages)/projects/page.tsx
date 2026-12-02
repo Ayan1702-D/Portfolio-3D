@@ -5,10 +5,10 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ProjectsLoading from "./loading";
-import { ArrowUpRight, ExternalLink, Layers3, Sparkles } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Layers3, Sparkles, X } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { PROJECTS, type Project, type ProjectCategory } from "@/data/projects";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const CATEGORIES: ProjectCategory[] = ["All", ...new Set(PROJECTS.map((project) => project.category))];
 
@@ -22,11 +22,22 @@ function ProjectCard({ project, autoOpen }: { project: Project; autoOpen: boolea
           <div className="work-card-content"><div className="work-card-heading"><span>{project.category}</span><Layers3 size={16}/></div><h2>{project.title}</h2><p>{project.description}</p><div className="work-card-tags">{project.techStack.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}{project.techStack.length > 4 && <span>+{project.techStack.length - 4}</span>}</div><div className="work-card-footer"><span>Explore project</span><ArrowUpRight size={15}/></div></div>
         </button></DialogTrigger>
       </article>
-      <DialogContent className="project-dialog-content max-h-[88vh] overflow-y-auto sm:max-w-3xl p-0">
+      <DialogContent
+        className="project-dialog-content block overflow-hidden p-0 sm:max-w-3xl"
+        overlayClassName="z-[70] bg-black/30"
+        showCloseButton={false}
+      >
+        <DialogClose asChild>
+          <button type="button" className="project-dialog-close" aria-label="Close project">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </DialogClose>
+        <div className="max-h-[88dvh] overflow-y-auto overscroll-contain">
         {project.youtubeId ? <div className="project-dialog-media"><iframe src={`https://www.youtube.com/embed/${project.youtubeId}`} title={`${project.title} demo`} allowFullScreen /></div> : <div className="project-dialog-media"><Image src={project.image} alt={project.title} fill sizes="(max-width: 768px) 100vw, 70vw" /><div className="project-dialog-image-label"><Sparkles size={15}/> PROJECT OVERVIEW</div></div>}
         <div className="project-dialog-body"><DialogHeader><p className="eyebrow">{project.category} · {project.status ?? "Project"}</p><DialogTitle className="text-3xl font-bold tracking-tight">{project.title}</DialogTitle><DialogDescription className="text-base leading-relaxed">{project.description}</DialogDescription></DialogHeader>
           <p className="project-dialog-details">{project.fullDetails}</p><div className="work-card-tags">{project.techStack.map((tech) => <span key={tech}>{tech}</span>)}</div>
           <div className="project-dialog-actions"><a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="button button-quiet"><SiGithub size={16}/> Source code <ArrowUpRight size={15}/></a>{project.demoUrl && <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="button button-primary"><ExternalLink size={15}/> Live demo <ArrowUpRight size={15}/></a>}</div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>
